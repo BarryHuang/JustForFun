@@ -1,0 +1,22 @@
+app = "barry-jarvis"
+primary_region = "nrt"  # Tokyo
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  PYTHONUNBUFFERED = "1"
+
+# Persistent storage for memory/, workspace/ and Claude sessions.
+# Create once: fly volumes create jarvis_data --region nrt --size 1
+[mounts]
+  source = "jarvis_data"
+  destination = "/data"
+
+# No [http_service]: the bot uses long polling, so the machine never
+# auto-stops and needs no public port.
+
+[[vm]]
+  cpu_kind = "shared"
+  cpus = 1
+  memory_mb = 1024
