@@ -4,113 +4,202 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Barry 的二手童書小舖</title>
-<meta name="description" content="新竹面交的二手童書、有聲書和兒童玩具，點一下就能到 Facebook Marketplace 賣場。">
+<meta name="description" content="新竹面交的二手繪本、有聲書和兒童玩具，點一下就能到 Facebook Marketplace 賣場。">
 <meta property="og:title" content="Barry 的二手童書小舖">
-<meta property="og:description" content="新竹面交的二手童書、有聲書和兒童玩具，點一下就能到 Facebook 賣場。">
+<meta property="og:description" content="新竹面交的二手繪本、有聲書和兒童玩具，點一下就能到 Facebook 賣場。">
 <meta property="og:image" content="img/penguin.jpg">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-tc-webfont@1.7.0/style.css">
 <style>
   :root {
-    --bg: #fbf7f0; --card: #fff; --ink: #2b2a27; --muted: #77716a;
-    --accent: #e0703a; --accent-soft: #fbe6d9; --line: #ece5da; --fb: #1877f2;
+    --paper: #ffffff;
+    --ink: #1a1a1a;
+    --soft: #6b6b6b;
+    --rule: #e4e2dc;
+    --red: #e0392b;     /* 繪本 */
+    --blue: #2754c5;    /* 有聲書 */
+    --yellow: #f2b705;  /* 玩具 */
+    --green: #1f8a5b;   /* 點讀書 */
+    --hand: "LXGW WenKai TC", "Kaiti TC", "STKaiti", "DFKai-SB", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--ink);
-    font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
-    line-height: 1.5; }
-  header { padding: 28px 18px 8px; max-width: 1080px; margin: 0 auto; }
-  h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: .5px; }
-  .note { margin: 0; color: var(--muted); font-size: 15px; }
-  .meetup { display: inline-block; margin-top: 12px; padding: 6px 12px; border-radius: 999px;
-    background: var(--accent-soft); color: #a3471c; font-size: 14px; }
-  .bar { position: sticky; top: 0; z-index: 2; background: var(--bg); border-bottom: 1px solid var(--line); }
-  .chips { display: flex; gap: 8px; overflow-x: auto; padding: 12px 18px; max-width: 1080px; margin: 0 auto; }
-  .chip { flex: none; border: 1px solid var(--line); background: var(--card); color: var(--ink);
-    padding: 7px 14px; border-radius: 999px; font-size: 15px; cursor: pointer; }
-  .chip[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
-  main { max-width: 1080px; margin: 0 auto; padding: 16px 18px 40px; }
-  .count { color: var(--muted); font-size: 14px; margin: 0 0 12px; }
-  .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden;
-    display: flex; flex-direction: column; }
-  .photo { aspect-ratio: 4 / 3; background: #f1ebe1; display: grid; place-items: center; overflow: hidden; }
-  .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .photo.empty { aspect-ratio: 3 / 1; }
-  .ph { font-size: 40px; opacity: .55; }
-  .body { padding: 14px 14px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
-  .tag { align-self: flex-start; font-size: 12px; padding: 2px 8px; border-radius: 6px; background: #f1ebe1; color: var(--muted); }
-  .name { font-weight: 700; font-size: 17px; margin: 0; }
-  .detail { color: var(--muted); font-size: 14px; margin: 0; }
-  .price { margin-top: auto; padding-top: 6px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-  .price b { font-size: 22px; color: var(--accent); }
-  .price span { font-size: 13px; color: var(--muted); }
-  .btn { margin-top: 10px; display: block; text-align: center; text-decoration: none; background: var(--fb); color: #fff;
-    padding: 10px; border-radius: 10px; font-weight: 600; font-size: 15px; }
-  .btn:active { opacity: .85; }
-  .sold { opacity: .5; }
-  .sold .price b { color: var(--muted); text-decoration: line-through; }
-  .sold-label { margin-top: 10px; text-align: center; padding: 10px; border-radius: 10px; background: #eee; color: var(--muted); font-weight: 600; }
-  footer { text-align: center; color: var(--muted); font-size: 13px; padding: 0 18px 32px; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { animation: none !important; transition: none !important; } }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); line-height: 1.6; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+
+  /* ---------- 開頭：書名 + 書架 ---------- */
+  .top { max-width: 1120px; margin: 0 auto; padding: 40px 20px 0; }
+  .dots { display: flex; gap: 8px; margin-bottom: 18px; }
+  .dots i { width: 14px; height: 14px; border-radius: 50%; display: block; }
+  h1 { font-family: var(--hand); font-weight: 700; font-size: clamp(34px, 8vw, 64px); line-height: 1.1; margin: 0; letter-spacing: 1px; }
+  .lede { font-family: var(--hand); font-size: clamp(17px, 2.6vw, 21px); color: var(--soft); margin: 14px 0 0; max-width: 32em; }
+  .where { margin: 10px 0 0; font-size: 15px; }
+  .where strong { font-weight: 600; }
+
+  .shelf-wrap { max-width: 1120px; margin: 30px auto 0; padding: 0 20px; }
+  .shelf { display: flex; align-items: flex-end; gap: 3px; min-height: 200px; padding: 0 6px;
+    overflow-x: auto; -webkit-overflow-scrolling: touch; border-bottom: 10px solid var(--ink); }
+  .spine { flex: none; width: 34px; border-radius: 3px 3px 0 0; text-decoration: none; color: #fff;
+    writing-mode: vertical-rl; font-family: var(--hand); font-size: 14px; font-weight: 700; letter-spacing: 2px;
+    display: flex; align-items: center; padding: 10px 0; overflow: hidden; white-space: nowrap;
+    transform-origin: bottom center; transition: transform .2s ease; }
+  .spine:hover, .spine:focus-visible { transform: translateY(-8px); }
+  .spine[data-tag="玩具"] { color: var(--ink); }
+  .spine.sold { opacity: .25; }
+  .shelf-hint { max-width: 1120px; margin: 8px auto 0; padding: 0 20px; font-size: 13px; color: var(--soft); }
+
+  /* ---------- 分類 ---------- */
+  .filters { position: sticky; top: 0; z-index: 3; background: rgba(255,255,255,.94); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--rule); margin-top: 28px; }
+  .filters-in { max-width: 1120px; margin: 0 auto; padding: 0 20px; display: flex; gap: 22px; overflow-x: auto; }
+  .f { flex: none; background: none; border: 0; padding: 14px 0 12px; font: 600 16px var(--sans); color: var(--soft);
+    cursor: pointer; border-bottom: 3px solid transparent; display: flex; align-items: center; gap: 7px; }
+  .f i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .f[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+
+  /* ---------- 商品 ---------- */
+  main { max-width: 1120px; margin: 0 auto; padding: 24px 20px 56px; }
+  .count { font-size: 14px; color: var(--soft); margin: 0 0 18px; }
+  .grid { display: grid; gap: 28px 24px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+  .item { position: relative; display: flex; flex-direction: column; scroll-margin-top: 70px; }
+  .cover { position: relative; aspect-ratio: 4 / 3; background: #f3f2ee; overflow: hidden; border-radius: 4px 12px 12px 4px; }
+  .cover::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 12px; background: var(--c); z-index: 1; }
+  .cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cover.blank { display: grid; place-items: center; background: color-mix(in srgb, var(--c) 10%, #fff); }
+  .cover.blank span { font-family: var(--hand); font-weight: 700; font-size: 22px; color: var(--c); padding: 0 32px; text-align: center; line-height: 1.35; }
+  .item[data-tag="玩具"] .cover.blank span { color: #9a7300; }
+  .meta { padding: 14px 2px 0; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+  .kind { font-size: 13px; color: var(--soft); display: flex; align-items: center; gap: 6px; }
+  .kind i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+  .name { font-family: var(--hand); font-weight: 700; font-size: 21px; line-height: 1.35; margin: 0; }
+  .detail { font-size: 14px; color: var(--soft); margin: 0; }
+  .buy { margin-top: auto; padding-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .price { font-variant-numeric: tabular-nums; }
+  .price b { font-size: 24px; font-weight: 800; letter-spacing: -.3px; }
+  .price small { display: block; font-size: 13px; color: var(--soft); }
+  .go { flex: none; text-decoration: none; background: var(--ink); color: #fff; font-weight: 600; font-size: 15px;
+    padding: 11px 18px; border-radius: 999px; }
+  .go:hover { background: var(--blue); }
+
+  .item.sold .cover img, .item.sold .cover span { filter: grayscale(1); opacity: .45; }
+  .item.sold .price b { color: var(--soft); text-decoration: line-through; }
+  .stamp { position: absolute; top: 18px; right: 14px; z-index: 2; transform: rotate(-12deg);
+    font-family: var(--hand); font-weight: 700; font-size: 22px; color: var(--red);
+    border: 3px solid var(--red); border-radius: 8px; padding: 2px 12px; background: rgba(255,255,255,.85); }
+  .done { font-size: 14px; color: var(--soft); }
+
+  footer { border-top: 1px solid var(--rule); }
+  footer p { max-width: 1120px; margin: 0 auto; padding: 22px 20px 40px; font-size: 14px; color: var(--soft); }
+
+  @media (max-width: 520px) {
+    .grid { grid-template-columns: 1fr; }
+    .shelf { min-height: 160px; }
+    .spine { width: 30px; font-size: 13px; }
+  }
 </style>
 </head>
 <body>
-<header>
+<header class="top">
+  <div class="dots" aria-hidden="true"><i style="background:var(--red)"></i><i style="background:var(--yellow)"></i><i style="background:var(--blue)"></i></div>
   <h1 id="title"></h1>
-  <p class="note" id="note"></p>
-  <span class="meetup" id="meetup"></span>
+  <p class="lede" id="note"></p>
+  <p class="where">面交：<strong id="meetup"></strong></p>
 </header>
-<div class="bar"><nav class="chips" id="chips" aria-label="分類"></nav></div>
+
+<div class="shelf-wrap" aria-label="書架：點書背跳到那一筆">
+  <div class="shelf" id="shelf"></div>
+</div>
+<p class="shelf-hint">點書背可以直接跳到那一筆。</p>
+
+<nav class="filters" aria-label="分類"><div class="filters-in" id="filters"></div></nav>
+
 <main>
   <p class="count" id="count"></p>
   <div class="grid" id="grid"></div>
 </main>
-<footer>想買或議價，請點「到 Facebook 看」並在賣場私訊我。</footer>
+
+<footer><p>想買或議價，請按「在 Facebook 上看」，在賣場裡私訊我。合購可以再算便宜一點。</p></footer>
+
 <script src="items.js"></script>
 <script>
   const shop = window.SHOP;
-  const icons = { "繪本": "📚", "有聲書": "🎵", "點讀書": "🖊️", "玩具": "🧩" };
-  document.getElementById("title").textContent = shop.title;
-  document.getElementById("note").textContent = shop.note;
-  document.getElementById("meetup").textContent = "📍 " + shop.meetup;
-
-  const tags = ["全部", ...new Set(shop.items.map(i => i.tag))];
-  let current = "全部";
-  const chips = document.getElementById("chips");
-  tags.forEach(t => {
-    const b = document.createElement("button");
-    b.className = "chip"; b.textContent = t; b.type = "button";
-    b.setAttribute("aria-pressed", t === current);
-    b.onclick = () => { current = t; [...chips.children].forEach(c => c.setAttribute("aria-pressed", c === b)); render(); };
-    chips.appendChild(b);
-  });
-
+  const color = { "繪本": "var(--red)", "有聲書": "var(--blue)", "玩具": "var(--yellow)", "點讀書": "var(--green)" };
   const money = n => "NT$" + n.toLocaleString("en-US");
+  const $ = id => document.getElementById(id);
+  const order = ["繪本", "有聲書", "點讀書", "玩具"];
+
+  $("title").textContent = shop.title;
+  $("note").textContent = shop.note;
+  $("meetup").textContent = shop.meetup.replace(/^優先在?/, "");
+
+  // 每筆一個 id，給書架跳轉用
+  const items = shop.items.map((it, i) => ({ ...it, id: "item-" + i }))
+    .sort((a, b) => (a.status === "sold") - (b.status === "sold") || order.indexOf(a.tag) - order.indexOf(b.tag));
+
+  // 書架：書背高度依售價，顏色依分類
+  const prices = items.map(i => i.price), lo = Math.min(...prices), hi = Math.max(...prices);
+  $("shelf").replaceChildren(...items.map(it => {
+    const a = document.createElement("a");
+    a.className = "spine" + (it.status === "sold" ? " sold" : "");
+    a.href = "#" + it.id;
+    a.dataset.tag = it.tag;
+    a.style.background = color[it.tag] || "var(--ink)";
+    const h = 110 + (Math.log(it.price) - Math.log(lo)) / (Math.log(hi) - Math.log(lo) || 1) * 80;
+    a.style.height = Math.round(h) + "px";
+    a.textContent = it.spine || it.name;
+    a.title = it.name + "　" + money(it.price);
+    a.addEventListener("click", () => { current = "全部"; syncFilters(); render(); });
+    return a;
+  }));
+
+  // 分類
+  const tags = ["全部", ...new Set(items.map(i => i.tag))];
+  let current = "全部";
+  $("filters").replaceChildren(...tags.map(t => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "f"; b.dataset.tag = t;
+    b.innerHTML = (color[t] ? `<i style="background:${color[t]}"></i>` : "") + t;
+    b.onclick = () => { current = t; syncFilters(); render(); };
+    return b;
+  }));
+  function syncFilters() { [...$("filters").children].forEach(b => b.setAttribute("aria-pressed", b.dataset.tag === current)); }
+
   function card(it) {
     const el = document.createElement("article");
-    el.className = "card" + (it.status === "sold" ? " sold" : "");
-    const photo = it.img
-      ? `<img src="img/${it.img}" alt="${it.name}" loading="lazy">`
-      : `<span class="ph">${icons[it.tag] || "📦"}</span>`;
-    const single = it.single ? `<span>單本 ${money(it.single)}</span>` : "";
+    el.className = "item" + (it.status === "sold" ? " sold" : "");
+    el.id = it.id; el.dataset.tag = it.tag;
+    el.style.setProperty("--c", color[it.tag] || "var(--ink)");
+    const cover = it.img
+      ? `<div class="cover"><img src="img/${it.img}" alt="" loading="lazy"></div>`
+      : `<div class="cover blank"><span></span></div>`;
+    const single = it.single ? `<small>單本 ${money(it.single)}</small>` : "";
     const action = it.status === "sold"
-      ? `<div class="sold-label">已售出</div>`
-      : (it.fb ? `<a class="btn" href="https://www.facebook.com/marketplace/item/${it.fb}/" target="_blank" rel="noopener">到 Facebook 看</a>` : "");
-    el.innerHTML = `<div class="photo${it.img ? "" : " empty"}">${photo}</div>
-      <div class="body"><span class="tag">${it.tag}</span>
-      <p class="name"></p><p class="detail"></p>
-      <div class="price"><b>${money(it.price)}</b>${single}</div>${action}</div>`;
+      ? `<span class="done">這筆已經找到新家了</span>`
+      : (it.fb ? `<a class="go" href="https://www.facebook.com/marketplace/item/${it.fb}/" target="_blank" rel="noopener">在 Facebook 上看</a>` : "");
+    el.innerHTML = `${it.status === "sold" ? '<span class="stamp">已售出</span>' : ""}${cover}
+      <div class="meta">
+        <span class="kind"><i></i>${it.tag}</span>
+        <h2 class="name"></h2>
+        <p class="detail"></p>
+        <div class="buy"><div class="price"><b>${money(it.price)}</b>${single}</div>${action}</div>
+      </div>`;
     el.querySelector(".name").textContent = it.name;
     el.querySelector(".detail").textContent = it.detail;
+    const blank = el.querySelector(".cover.blank span");
+    if (blank) blank.textContent = it.name;
+    const img = el.querySelector(".cover img");
+    if (img) img.alt = it.name;
     return el;
   }
+
   function render() {
-    const list = shop.items.filter(i => current === "全部" || i.tag === current)
-      .sort((a, b) => (a.status === "sold") - (b.status === "sold"));
-    const grid = document.getElementById("grid");
-    grid.replaceChildren(...list.map(card));
-    const n = list.filter(i => i.status !== "sold").length;
-    document.getElementById("count").textContent = `販售中 ${n} 項`;
+    const list = items.filter(i => current === "全部" || i.tag === current);
+    $("grid").replaceChildren(...list.map(card));
+    $("count").textContent = `販售中 ${list.filter(i => i.status !== "sold").length} 筆`;
   }
-  render();
+  syncFilters(); render();
 </script>
 </body>
 </html>
