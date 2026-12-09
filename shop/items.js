@@ -24,6 +24,10 @@ window.SHOP = {
     { spine: "大排長龍", name: "大排長龍 2 本", detail: "冰淇淋剉冰店＋爺爺義大利麵店", price: 150, single: 80, tag: "繪本", fb: "1236670195711761", img: "", status: "selling" },
     { spine: "小金魚逃走了", name: "小金魚逃走了", detail: "信誼，五味太郎", price: 120, single: null, tag: "繪本", fb: "1023050146895524", img: "", status: "selling" },
     { spine: "是誰嗯嗯", name: "是誰嗯嗯在我的頭上？", detail: "三之三", price: 100, single: null, tag: "繪本", fb: "1653956355604584", img: "", status: "selling" },
+    { spine: "我愛你", name: "我愛你系列 4 本", detail: "南門書局：媽媽、爸爸、外公、外婆，我愛你", price: 350, single: 100, tag: "繪本", fb: "1751202906580657", img: "love.jpg", status: "selling" },
+    { spine: "自我保護", name: "自我保護安全教育繪本 3 本", detail: "南門書局「我來保護你」：不是每個抱抱都美好、三隻小熊去郊遊、大恐龍來了", price: 300, single: 110, tag: "繪本", fb: "3636480779849680", img: "safety.jpg", status: "selling" },
+    { spine: "月亮狼", name: "南門書局繪本 7 本", detail: "月亮狼、猩猩抓鳥、九百九十九隻小雞擠呀擠、小黑和小白、那隻叫做班班的怪獸、給你一個大大的吻、一隻大熊要住宿", price: 550, single: 90, tag: "繪本", fb: "1799102247815097", img: "nanmen7.jpg", status: "selling" },
+    { spine: "糖糖", name: "食育繪本 2 本", detail: "糖糖的神秘任務、給我吃一口", price: 300, single: 160, tag: "繪本", fb: "1852324999349850", img: "food.jpg", status: "selling" },
     { spine: "Kitty 桌遊", name: "mideer Here, Kitty, Kitty! 桌遊", detail: "單人邏輯闖關，78 關，3 歲以上；和 YOGI 合購 450", price: 300, single: null, tag: "玩具", fb: "1699474238425630", img: "kitty.jpg", status: "selling" },
     { spine: "瑜伽卡", name: "mideer YOGI 兒童瑜伽卡", detail: "親子瑜伽遊戲，3 歲以上；和 Kitty 桌遊合購 450", price: 200, single: null, tag: "玩具", fb: "1386010070155993", img: "yogi.jpg", status: "selling" },
     { spine: "提卡音樂家族", name: "溫馨的提卡音樂家族 3 本", detail: "我也是個音樂家、尋找樂譜歷險記、搖滾派對開始囉", price: 400, single: null, tag: "有聲書", fb: "", img: "", status: "sold" }
