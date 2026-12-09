@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barry 的二手童書小舖</title>
+<meta name="description" content="新竹面交的二手童書、有聲書和兒童玩具，點一下就能到 Facebook Marketplace 賣場。">
+<meta property="og:title" content="Barry 的二手童書小舖">
+<meta property="og:description" content="新竹面交的二手童書、有聲書和兒童玩具，點一下就能到 Facebook 賣場。">
+<meta property="og:image" content="img/penguin.jpg">
+<style>
+  :root {
+    --bg: #fbf7f0; --card: #fff; --ink: #2b2a27; --muted: #77716a;
+    --accent: #e0703a; --accent-soft: #fbe6d9; --line: #ece5da; --fb: #1877f2;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    line-height: 1.5; }
+  header { padding: 28px 18px 8px; max-width: 1080px; margin: 0 auto; }
+  h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: .5px; }
+  .note { margin: 0; color: var(--muted); font-size: 15px; }
+  .meetup { display: inline-block; margin-top: 12px; padding: 6px 12px; border-radius: 999px;
+    background: var(--accent-soft); color: #a3471c; font-size: 14px; }
+  .bar { position: sticky; top: 0; z-index: 2; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding: 12px 18px; max-width: 1080px; margin: 0 auto; }
+  .chip { flex: none; border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    padding: 7px 14px; border-radius: 999px; font-size: 15px; cursor: pointer; }
+  .chip[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  main { max-width: 1080px; margin: 0 auto; padding: 16px 18px 40px; }
+  .count { color: var(--muted); font-size: 14px; margin: 0 0 12px; }
+  .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden;
+    display: flex; flex-direction: column; }
+  .photo { aspect-ratio: 4 / 3; background: #f1ebe1; display: grid; place-items: center; overflow: hidden; }
+  .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .photo.empty { aspect-ratio: 3 / 1; }
+  .ph { font-size: 40px; opacity: .55; }
+  .body { padding: 14px 14px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .tag { align-self: flex-start; font-size: 12px; padding: 2px 8px; border-radius: 6px; background: #f1ebe1; color: var(--muted); }
+  .name { font-weight: 700; font-size: 17px; margin: 0; }
+  .detail { color: var(--muted); font-size: 14px; margin: 0; }
+  .price { margin-top: auto; padding-top: 6px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .price b { font-size: 22px; color: var(--accent); }
+  .price span { font-size: 13px; color: var(--muted); }
+  .btn { margin-top: 10px; display: block; text-align: center; text-decoration: none; background: var(--fb); color: #fff;
+    padding: 10px; border-radius: 10px; font-weight: 600; font-size: 15px; }
+  .btn:active { opacity: .85; }
+  .sold { opacity: .5; }
+  .sold .price b { color: var(--muted); text-decoration: line-through; }
+  .sold-label { margin-top: 10px; text-align: center; padding: 10px; border-radius: 10px; background: #eee; color: var(--muted); font-weight: 600; }
+  footer { text-align: center; color: var(--muted); font-size: 13px; padding: 0 18px 32px; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title"></h1>
+  <p class="note" id="note"></p>
+  <span class="meetup" id="meetup"></span>
+</header>
+<div class="bar"><nav class="chips" id="chips" aria-label="分類"></nav></div>
+<main>
+  <p class="count" id="count"></p>
+  <div class="grid" id="grid"></div>
+</main>
+<footer>想買或議價，請點「到 Facebook 看」並在賣場私訊我。</footer>
+<script src="items.js"></script>
+<script>
+  const shop = window.SHOP;
+  const icons = { "繪本": "📚", "有聲書": "🎵", "點讀書": "🖊️", "玩具": "🧩" };
+  document.getElementById("title").textContent = shop.title;
+  document.getElementById("note").textContent = shop.note;
+  document.getElementById("meetup").textContent = "📍 " + shop.meetup;
+
+  const tags = ["全部", ...new Set(shop.items.map(i => i.tag))];
+  let current = "全部";
+  const chips = document.getElementById("chips");
+  tags.forEach(t => {
+    const b = document.createElement("button");
+    b.className = "chip"; b.textContent = t; b.type = "button";
+    b.setAttribute("aria-pressed", t === current);
+    b.onclick = () => { current = t; [...chips.children].forEach(c => c.setAttribute("aria-pressed", c === b)); render(); };
+    chips.appendChild(b);
+  });
+
+  const money = n => "NT$" + n.toLocaleString("en-US");
+  function card(it) {
+    const el = document.createElement("article");
+    el.className = "card" + (it.status === "sold" ? " sold" : "");
+    const photo = it.img
+      ? `<img src="img/${it.img}" alt="${it.name}" loading="lazy">`
+      : `<span class="ph">${icons[it.tag] || "📦"}</span>`;
+    const single = it.single ? `<span>單本 ${money(it.single)}</span>` : "";
+    const action = it.status === "sold"
+      ? `<div class="sold-label">已售出</div>`
+      : (it.fb ? `<a class="btn" href="https://www.facebook.com/marketplace/item/${it.fb}/" target="_blank" rel="noopener">到 Facebook 看</a>` : "");
+    el.innerHTML = `<div class="photo${it.img ? "" : " empty"}">${photo}</div>
+      <div class="body"><span class="tag">${it.tag}</span>
+      <p class="name"></p><p class="detail"></p>
+      <div class="price"><b>${money(it.price)}</b>${single}</div>${action}</div>`;
+    el.querySelector(".name").textContent = it.name;
+    el.querySelector(".detail").textContent = it.detail;
+    return el;
+  }
+  function render() {
+    const list = shop.items.filter(i => current === "全部" || i.tag === current)
+      .sort((a, b) => (a.status === "sold") - (b.status === "sold"));
+    const grid = document.getElementById("grid");
+    grid.replaceChildren(...list.map(card));
+    const n = list.filter(i => i.status !== "sold").length;
+    document.getElementById("count").textContent = `販售中 ${n} 項`;
+  }
+  render();
+</script>
+</body>
+</html>
