@@ -243,7 +243,7 @@
     let action;
     if (admin) action = `<div class="seg" role="group" aria-label="狀態">${STATUSES.map(s => `<button type="button" data-s="${s}" aria-pressed="${it.status === s}">${s}</button>`).join("")}</div>`;
     else if (isSold(it)) action = `<span class="done">這筆已經找到新家了</span>`;
-    else action = it.fb ? `<a class="go" href="https://www.facebook.com/marketplace/item/${it.fb}/" target="_blank" rel="noopener">在 Facebook 上看</a>` : "";
+    else action = it.fb ? `<a class="go" data-name="${it.name}" href="https://www.facebook.com/marketplace/item/${it.fb}/" target="_blank" rel="noopener">在 Facebook 上看</a>` : "";
     const stamp = it.status !== "販售中" ? `<span class="stamp">${it.status}</span>` : "";
     el.innerHTML = `${stamp}${cover}
       <div class="meta">
@@ -322,5 +322,13 @@
 
   loadPublic().then(setup).then(() => { if (location.hash === "#admin") $("adminLink").click(); });
 </script>
+<script>
+document.addEventListener("click", e => {
+  const a = e.target.closest("a.go");
+  if (a && window.goatcounter && window.goatcounter.count)
+    window.goatcounter.count({ path: "fb-click/" + a.dataset.name, title: "點擊 FB：" + a.dataset.name, event: true });
+});
+</script>
+<script data-goatcounter="https://barry731021.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
