@@ -98,6 +98,32 @@
     .shelf { min-height: 160px; }
     .spine { width: 30px; font-size: 13px; }
   }
+  .item.ask .stamp { color: #9a6a00; border-color: #c99400; }
+  .admin-link { background: none; border: 0; color: var(--soft); font: inherit; text-decoration: underline; cursor: pointer; padding: 0; }
+  .seg { display: inline-flex; border: 1.5px solid var(--ink); border-radius: 999px; overflow: hidden; }
+  .seg button { border: 0; background: #fff; font: 600 14px var(--sans); padding: 9px 12px; cursor: pointer; color: var(--ink); }
+  .seg button + button { border-left: 1.5px solid var(--ink); }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .item.changed .seg { box-shadow: 0 0 0 3px var(--yellow); }
+  .adminbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: var(--ink); color: #fff;
+    display: flex; align-items: center; gap: 12px; padding: 12px 20px; font-size: 15px; flex-wrap: wrap; }
+  .adminbar[hidden] { display: none; }
+  .adminbar .msg { flex: 1; min-width: 160px; }
+  .adminbar button { border: 0; border-radius: 999px; padding: 10px 18px; font: 700 15px var(--sans); cursor: pointer; }
+  .adminbar .save { background: var(--yellow); color: var(--ink); }
+  .adminbar .save:disabled { opacity: .4; cursor: default; }
+  .adminbar .out { background: transparent; color: #fff; border: 1.5px solid #fff; }
+  body.admin { padding-bottom: 80px; }
+  dialog { border: 0; border-radius: 16px; padding: 24px; max-width: 420px; width: calc(100% - 40px); }
+  dialog::backdrop { background: rgba(0,0,0,.45); }
+  dialog h2 { font-family: var(--hand); margin: 0 0 8px; font-size: 24px; }
+  dialog p { font-size: 14px; color: var(--soft); margin: 0 0 14px; }
+  dialog input { width: 100%; font: 16px var(--sans); padding: 12px; border: 1.5px solid var(--rule); border-radius: 10px; }
+  dialog .row { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; }
+  dialog button { border: 0; border-radius: 999px; padding: 10px 18px; font: 700 15px var(--sans); cursor: pointer; }
+  dialog .ok { background: var(--ink); color: #fff; }
+  dialog .cancel { background: #eee; }
+  .err { color: var(--red) !important; }
 </style>
 </head>
 <body>
@@ -120,65 +146,106 @@
   <div class="grid" id="grid"></div>
 </main>
 
-<footer><p>想買或議價，請按「在 Facebook 上看」，在賣場裡私訊我。合購可以再算便宜一點。</p></footer>
+<footer><p>想買或議價，請按「在 Facebook 上看」，在賣場裡私訊我。合購可以再算便宜一點。　<button type="button" class="admin-link" id="adminLink">管理</button></p></footer>
 
-<script src="items.js"></script>
+<div class="adminbar" id="adminbar" hidden>
+  <span class="msg" id="adminMsg">管理模式：點每一筆的狀態就能修改。</span>
+  <button type="button" class="save" id="saveBtn" disabled>儲存變更</button>
+  <button type="button" class="out" id="logoutBtn">登出</button>
+</div>
+
+<dialog id="login">
+  <form method="dialog" id="loginForm">
+    <h2>進入管理模式</h2>
+    <p>貼上這個賣場專用的 GitHub 金鑰。只要在這台裝置輸入一次，之後會記住。</p>
+    <input id="tokenInput" type="password" autocomplete="off" placeholder="github_pat_…" required>
+    <p id="loginErr" class="err" hidden></p>
+    <div class="row"><button type="button" class="cancel" id="loginCancel">取消</button><button class="ok" value="ok">登入</button></div>
+  </form>
+</dialog>
+
 <script>
-  const shop = window.SHOP;
+  const REPO = "BarryHuang/JustForFun", FILE = "shop/items.json", API = `https://api.github.com/repos/${REPO}/contents/${FILE}`;
+  const STATUSES = ["販售中", "洽詢中", "已售出"];
   const color = { "繪本": "var(--red)", "有聲書": "var(--blue)", "玩具": "var(--yellow)", "點讀書": "var(--green)" };
+  const order = ["繪本", "有聲書", "點讀書", "玩具"];
   const money = n => "NT$" + n.toLocaleString("en-US");
   const $ = id => document.getElementById(id);
-  const order = ["繪本", "有聲書", "點讀書", "玩具"];
+  const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } },
+                  set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
 
-  $("title").textContent = shop.title;
-  $("note").textContent = shop.note;
-  $("meetup").textContent = shop.meetup.replace(/^優先在?/, "");
+  let shop, items = [], current = "全部", admin = false, token = store.get("shopToken"), sha = null, original = {};
 
-  // 每筆一個 id，給書架跳轉用
-  const items = shop.items.map((it, i) => ({ ...it, id: "item-" + i }))
-    .sort((a, b) => (a.status === "sold") - (b.status === "sold") || order.indexOf(a.tag) - order.indexOf(b.tag));
+  const isSold = it => it.status === "已售出";
+  const decode = b64 => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\n/g, "")), c => c.charCodeAt(0)));
+  const encode = str => { const bytes = new TextEncoder().encode(str); let bin = ""; bytes.forEach(b => bin += String.fromCharCode(b)); return btoa(bin); };
 
-  // 書架：書背高度依售價，顏色依分類
-  const prices = items.map(i => i.price), lo = Math.min(...prices), hi = Math.max(...prices);
-  $("shelf").replaceChildren(...items.map(it => {
-    const a = document.createElement("a");
-    a.className = "spine" + (it.status === "sold" ? " sold" : "");
-    a.href = "#" + it.id;
-    a.dataset.tag = it.tag;
-    a.style.background = color[it.tag] || "var(--ink)";
-    const h = 110 + (Math.log(it.price) - Math.log(lo)) / (Math.log(hi) - Math.log(lo) || 1) * 80;
-    a.style.height = Math.round(h) + "px";
-    a.textContent = it.spine || it.name;
-    a.title = it.name + "　" + money(it.price);
-    a.addEventListener("click", () => { current = "全部"; syncFilters(); render(); });
-    return a;
-  }));
+  async function loadPublic() {
+    const r = await fetch("items.json?t=" + Date.now(), { cache: "no-store" });
+    return r.json();
+  }
+  async function loadAdmin() {
+    const r = await fetch(API + "?ref=main&t=" + Date.now(), { headers: { Authorization: "Bearer " + token, Accept: "application/vnd.github+json" }, cache: "no-store" });
+    if (!r.ok) throw new Error(r.status === 401 ? "金鑰無效或已過期。" : "讀取資料失敗（" + r.status + "）。");
+    const j = await r.json(); sha = j.sha;
+    return JSON.parse(decode(j.content));
+  }
 
-  // 分類
-  const tags = ["全部", ...new Set(items.map(i => i.tag))];
-  let current = "全部";
-  $("filters").replaceChildren(...tags.map(t => {
-    const b = document.createElement("button");
-    b.type = "button"; b.className = "f"; b.dataset.tag = t;
-    b.innerHTML = (color[t] ? `<i style="background:${color[t]}"></i>` : "") + t;
-    b.onclick = () => { current = t; syncFilters(); render(); };
-    return b;
-  }));
+  function setup(data) {
+    shop = data;
+    $("title").textContent = shop.title;
+    $("note").textContent = shop.note;
+    $("meetup").textContent = shop.meetup.replace(/^優先在?/, "");
+    items = shop.items.map((it, i) => ({ ...it, id: "item-" + i }));
+    original = Object.fromEntries(items.map(it => [it.id, it.status]));
+    buildShelf(); buildFilters(); render();
+  }
+
+  function sorted() {
+    return [...items].sort((a, b) => isSold(a) - isSold(b) || order.indexOf(a.tag) - order.indexOf(b.tag));
+  }
+
+  function buildShelf() {
+    const list = sorted(), prices = list.map(i => i.price), lo = Math.min(...prices), hi = Math.max(...prices);
+    $("shelf").replaceChildren(...list.map(it => {
+      const a = document.createElement("a");
+      a.className = "spine" + (isSold(it) ? " sold" : "");
+      a.href = "#" + it.id; a.dataset.tag = it.tag;
+      a.style.background = color[it.tag] || "var(--ink)";
+      a.style.height = Math.round(110 + (Math.log(it.price) - Math.log(lo)) / (Math.log(hi) - Math.log(lo) || 1) * 80) + "px";
+      a.textContent = it.spine || it.name;
+      a.title = it.name + "　" + money(it.price);
+      a.addEventListener("click", () => { current = "全部"; syncFilters(); render(); });
+      return a;
+    }));
+  }
+
+  function buildFilters() {
+    const tags = ["全部", ...order.filter(t => items.some(i => i.tag === t))];
+    $("filters").replaceChildren(...tags.map(t => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "f"; b.dataset.tag = t;
+      b.innerHTML = (color[t] ? `<i style="background:${color[t]}"></i>` : "") + t;
+      b.onclick = () => { current = t; syncFilters(); render(); };
+      return b;
+    }));
+    syncFilters();
+  }
   function syncFilters() { [...$("filters").children].forEach(b => b.setAttribute("aria-pressed", b.dataset.tag === current)); }
 
   function card(it) {
     const el = document.createElement("article");
-    el.className = "item" + (it.status === "sold" ? " sold" : "");
+    el.className = "item" + (isSold(it) ? " sold" : "") + (it.status === "洽詢中" ? " ask" : "") + (admin && original[it.id] !== it.status ? " changed" : "");
     el.id = it.id; el.dataset.tag = it.tag;
     el.style.setProperty("--c", color[it.tag] || "var(--ink)");
-    const cover = it.img
-      ? `<div class="cover"><img src="img/${it.img}" alt="" loading="lazy"></div>`
-      : `<div class="cover blank"><span></span></div>`;
+    const cover = it.img ? `<div class="cover"><img src="img/${it.img}" alt="" loading="lazy"></div>` : `<div class="cover blank"><span></span></div>`;
     const single = it.single ? `<small>單本 ${money(it.single)}</small>` : "";
-    const action = it.status === "sold"
-      ? `<span class="done">這筆已經找到新家了</span>`
-      : (it.fb ? `<a class="go" href="https://www.facebook.com/marketplace/item/${it.fb}/" target="_blank" rel="noopener">在 Facebook 上看</a>` : "");
-    el.innerHTML = `${it.status === "sold" ? '<span class="stamp">已售出</span>' : ""}${cover}
+    let action;
+    if (admin) action = `<div class="seg" role="group" aria-label="狀態">${STATUSES.map(s => `<button type="button" data-s="${s}" aria-pressed="${it.status === s}">${s}</button>`).join("")}</div>`;
+    else if (isSold(it)) action = `<span class="done">這筆已經找到新家了</span>`;
+    else action = it.fb ? `<a class="go" href="https://www.facebook.com/marketplace/item/${it.fb}/" target="_blank" rel="noopener">在 Facebook 上看</a>` : "";
+    const stamp = it.status !== "販售中" ? `<span class="stamp">${it.status}</span>` : "";
+    el.innerHTML = `${stamp}${cover}
       <div class="meta">
         <span class="kind"><i></i>${it.tag}</span>
         <h2 class="name"></h2>
@@ -187,19 +254,73 @@
       </div>`;
     el.querySelector(".name").textContent = it.name;
     el.querySelector(".detail").textContent = it.detail;
-    const blank = el.querySelector(".cover.blank span");
-    if (blank) blank.textContent = it.name;
-    const img = el.querySelector(".cover img");
-    if (img) img.alt = it.name;
+    const blank = el.querySelector(".cover.blank span"); if (blank) blank.textContent = it.name;
+    const img = el.querySelector(".cover img"); if (img) img.alt = it.name;
+    el.querySelectorAll(".seg button").forEach(b => b.onclick = () => { it.status = b.dataset.s; render(); updateBar(); });
     return el;
   }
 
   function render() {
-    const list = items.filter(i => current === "全部" || i.tag === current);
+    const list = sorted().filter(i => current === "全部" || i.tag === current);
     $("grid").replaceChildren(...list.map(card));
-    $("count").textContent = `販售中 ${list.filter(i => i.status !== "sold").length} 筆`;
+    $("count").textContent = `可購買 ${list.filter(i => !isSold(i)).length} 筆`;
   }
-  syncFilters(); render();
+
+  function changes() { return items.filter(it => original[it.id] !== it.status); }
+  function updateBar(msg) {
+    const n = changes().length;
+    $("saveBtn").disabled = n === 0;
+    $("saveBtn").textContent = n ? `儲存變更（${n}）` : "儲存變更";
+    $("adminMsg").textContent = msg || (n ? `有 ${n} 筆狀態還沒儲存。` : "管理模式：點每一筆的狀態就能修改。");
+  }
+
+  async function enterAdmin() {
+    try {
+      $("adminMsg").textContent = "讀取最新資料中…";
+      const data = await loadAdmin();
+      admin = true; document.body.classList.add("admin"); $("adminbar").hidden = false;
+      setup(data); updateBar();
+      return true;
+    } catch (e) {
+      admin = false; return e.message;
+    }
+  }
+
+  $("adminLink").onclick = async () => {
+    if (token) { const r = await enterAdmin(); if (r === true) return; store.set("shopToken", null); token = null; $("loginErr").textContent = r; $("loginErr").hidden = false; }
+    $("tokenInput").value = ""; $("login").showModal();
+  };
+  $("loginCancel").onclick = () => $("login").close();
+  $("loginForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    token = $("tokenInput").value.trim();
+    const r = await enterAdmin();
+    if (r === true) { store.set("shopToken", token); $("loginErr").hidden = true; $("login").close(); }
+    else { token = null; $("loginErr").textContent = r; $("loginErr").hidden = false; }
+  });
+  $("logoutBtn").onclick = async () => {
+    if (changes().length && !confirm("還有變更沒儲存，確定要登出嗎？")) return;
+    store.set("shopToken", null); token = null; admin = false;
+    document.body.classList.remove("admin"); $("adminbar").hidden = true;
+    setup(await loadPublic());
+  };
+  $("saveBtn").onclick = async () => {
+    const list = changes(); if (!list.length) return;
+    $("saveBtn").disabled = true; updateBar("儲存中…");
+    const data = { ...shop, items: items.map(({ id, ...rest }) => rest) };
+    const message = "更新狀態：" + list.map(it => `${it.name} → ${it.status}`).join("、");
+    try {
+      const r = await fetch(API, { method: "PUT", headers: { Authorization: "Bearer " + token, Accept: "application/vnd.github+json" },
+        body: JSON.stringify({ message, content: encode(JSON.stringify(data, null, 2) + "\n"), sha, branch: "main" }) });
+      if (r.status === 409) throw new Error("資料在別處被改過了，請重新整理頁面後再改一次。");
+      if (!r.ok) throw new Error("儲存失敗（" + r.status + "）。");
+      sha = (await r.json()).content.sha;
+      original = Object.fromEntries(items.map(it => [it.id, it.status]));
+      buildShelf(); render(); updateBar("已儲存。網站大約 1 分鐘後會更新。");
+    } catch (e) { updateBar(e.message); $("saveBtn").disabled = false; }
+  };
+
+  loadPublic().then(setup).then(() => { if (location.hash === "#admin") $("adminLink").click(); });
 </script>
 </body>
 </html>
