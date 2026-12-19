@@ -277,6 +277,17 @@
       "fb": "",
       "img": "tika.jpg",
       "status": "已售出"
+    },
+    {
+      "spine": "迪士尼貨運飛機",
+      "name": "Takara Tomy Disney Motors 迪士尼貨運飛機 Cargo Jet",
+      "detail": "功能正常，一處貼紙邊緣翹起，無原盒，不含小車",
+      "price": 500,
+      "single": null,
+      "tag": "玩具",
+      "fb": "1864224054608141",
+      "img": "disney-cargo-jet-1-crop.jpg",
+      "status": "販售中"
     }
-  ]
+]
 }
