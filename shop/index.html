@@ -186,7 +186,7 @@
   const REPO = "BarryHuang/JustForFun", FILE = "shop/items.json", API = `https://api.github.com/repos/${REPO}/contents/${FILE}`;
   const STATUSES = ["販售中", "洽詢中", "已售出"];
   const color = { "繪本": "var(--red)", "有聲書": "var(--blue)", "玩具": "var(--yellow)", "點讀書": "var(--green)" };
-  const order = ["繪本", "有聲書", "點讀書", "玩具"];
+  const order = ["繪本", "有聲書", "點讀書", "玩具", "用品"];
   const money = n => "NT$" + n.toLocaleString("en-US");
   const $ = id => document.getElementById(id);
   const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } },
